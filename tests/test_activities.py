@@ -37,6 +37,17 @@ def test_signup_first_participant_in_empty_activity(client, activity_data):
     assert client.get("/activities").json()["Robotics & Chess"]["participants"] == [email]
 
 
+@pytest.mark.parametrize("email", ["", " \t\n"])
+def test_signup_rejects_empty_or_whitespace_email(client, activity_data, email):
+    activity_data["Robotics & Chess"]["participants"].clear()
+
+    response = client.post(ACTIVITY_URL, params={"email": email})
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Email cannot be empty"
+    assert client.get("/activities").json()["Robotics & Chess"]["participants"] == []
+
+
 def test_signup_when_student_is_in_another_activity(client, activity_data):
     email = "student+test@example.com"
     activity_data["Robotics & Chess"]["participants"].remove(email)
