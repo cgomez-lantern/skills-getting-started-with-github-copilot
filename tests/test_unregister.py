@@ -30,6 +30,21 @@ def test_unregister_removes_duplicate_entries(client, activity_data):
     ]
 
 
+def test_unregister_last_participant_then_repeat(client, activity_data):
+    activity_data["Robotics & Chess"]["participants"] = [EMAIL]
+    params = {"email": EMAIL}
+
+    assert client.delete(ACTIVITY_URL, params=params).status_code == 200
+    before = client.get("/activities").json()
+    assert before["Robotics & Chess"]["participants"] == []
+
+    response = client.delete(ACTIVITY_URL, params=params)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Student not signed up for this activity"
+    assert client.get("/activities").json() == before
+
+
 @pytest.mark.parametrize(
     ("url", "email", "detail"),
     [
